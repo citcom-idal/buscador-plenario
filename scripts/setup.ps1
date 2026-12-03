@@ -1,7 +1,7 @@
 # ============================================================
-# Setup del Buscador Plenario Inteligente
+# Setup del Buscador RAG Multimodal de Sedipualb@
 # Windows · Python 3.12 · RTX 3050 (CUDA 12.x)
-# Ejecutar desde la carpeta R2:   .\scripts\setup.ps1
+# Ejecutar desde la raiz del proyecto:   .\scripts\setup.ps1
 # ============================================================
 $ErrorActionPreference = "Stop"
 

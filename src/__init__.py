@@ -1,1 +1,1 @@
-"""Buscador Plenario Inteligente — paquete de procesamiento (IDAL Reto 2)."""
+"""Buscador RAG Multimodal de Sedipualb@ — paquete de procesamiento."""

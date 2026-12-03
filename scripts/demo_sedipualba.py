@@ -13,12 +13,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from scripts.bakeoff_llm import _load_env, _openrouter  # noqa: E402  (llamada comercial ya probada)
-from src.config import load_config  # noqa: E402
+from src.llm import generate_text, load_env as _load_env  # noqa: E402  (llamada comercial ya probada)
+from src.config import get_path, load_config  # noqa: E402
 from src.index import get_embedder  # noqa: E402
 
-PDF = Path("data/sedipualba/manuales/Manual_SECON.PDF")
-DESCS = Path("data/sedipualba/descripciones.json")
+_CFG = load_config()
+PDF = get_path(_CFG, "sedipualba.manuales") / "Manual_SECON.PDF"
+DESCS = get_path(_CFG, "sedipualba.descriptions")
 
 PROMPT = """Pregunta del usuario sobre la plataforma Sedipualb@: {q}
 
@@ -70,8 +71,8 @@ def main() -> None:
             fuentes_img.append((rank, c["page"], c.get("file", "")))
         print(f"  recuperado [{rank}] sim={sims[int(i)]:.2f} · {c['manual']} pág.{c['page']} ({tag})")
 
-    print("\n--- RESPUESTA (gemini-flash, solo con los fragmentos) ---\n")
-    out = _openrouter("or:google/gemini-3.5-flash",
+    print("\n--- RESPUESTA (API, solo con los fragmentos) ---\n")
+    out = generate_text(
                       PROMPT.format(q=q, ctx="\n\n".join(ctx_lines)), timeout=90)
     print(out)
     if fuentes_img:

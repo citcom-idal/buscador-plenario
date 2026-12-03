@@ -12,16 +12,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.config import load_config  # noqa: E402
+from src.config import get_path, load_config  # noqa: E402
 from src.index import get_embedder  # noqa: E402
 from src.manuales import _collection  # noqa: E402
 
 
 def main() -> None:
     k = int(sys.argv[1]) if len(sys.argv) > 1 else 6
-    data = json.loads(Path("data/sedipualba/eval_qa.json").read_text(encoding="utf-8"))
-    qs = data["preguntas"]
     cfg = load_config()
+    data = json.loads(get_path(cfg, "sedipualba.eval_qa").read_text(encoding="utf-8"))
+    qs = data["preguntas"]
     cfg.embeddings.device = "cpu"
     emb = get_embedder(cfg)
     col = _collection(cfg)
@@ -33,8 +33,6 @@ def main() -> None:
         metas = res["metadatas"][0]
         ok_m = ok_p = False
         for m in metas:
-            if m.get("generado"):
-                continue                              # se evalúa contra las fuentes oficiales
             manual_ok = item["manual"].lower() in str(m.get("manual", "")).lower()
             tipo_ok = m.get("tipo") in item.get("tipo_ok", ["texto", "captura", "video"])
             if manual_ok and tipo_ok:

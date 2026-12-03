@@ -28,10 +28,6 @@ def load_config(path=None) -> SimpleNamespace:
         data = yaml.safe_load(f)
     cfg = _to_ns(data)
     cfg.root = ROOT
-    # PLENO_LLM_MODEL: cambia el modelo LLM sin tocar config.yaml (pareja de PLENO_OLLAMA_HOST
-    # para usar el servidor de la UV: qwen2.5:14b / mistral-small:24b). Sin variable -> lo local.
-    if os.environ.get("PLENO_LLM_MODEL") and hasattr(cfg, "llm"):
-        cfg.llm.model = os.environ["PLENO_LLM_MODEL"]
     return cfg
 
 
@@ -39,3 +35,14 @@ def resolve_path(rel) -> Path:
     """Resuelve una ruta relativa respecto a la raíz del proyecto."""
     p = Path(rel)
     return p if p.is_absolute() else (ROOT / p)
+
+
+def get_path(cfg, dotted: str) -> Path:
+    """Ruta absoluta declarada en config.yaml bajo `paths.<dotted>`.
+
+    Admite claves anidadas: get_path(cfg, "sedipualba.manuales").
+    """
+    node = cfg.paths
+    for part in dotted.split("."):
+        node = getattr(node, part)
+    return resolve_path(node)

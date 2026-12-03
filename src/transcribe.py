@@ -66,7 +66,7 @@ def transcribe(audio_path, cfg, out_dir) -> dict:
         model = WhisperModel(a.model, device=device, compute_type=compute_type)
 
     # language="auto" (o multilingual:true) -> detección de idioma POR FRAGMENTO. Imprescindible en
-    # plenos bilingües (valencià/castellà, gallego, euskera): forzar "es" destroza lo que no es
+    # otros idiomas (valencià/castellà, gallego, euskera): forzar "es" destroza lo que no es
     # castellano ("L'esmena"->"La semana"). Si no, se fuerza el idioma de config.
     lang = getattr(a, "language", "es")
     multi = bool(getattr(a, "multilingual", False)) or lang in ("auto", "", None)
